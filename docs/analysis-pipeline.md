@@ -46,12 +46,22 @@ safe to release off the backend until that review happens and the relevant
 entries are downgraded.
 
 ### `codelists/`
-The actual SNOMED/OPCS-4 code lists `dataset_definition_events.py` loads via
-`codelist_from_csv()` - symptoms, ethnicity, and endoscopy procedure codes.
-`codelists.json`/`codelists.txt` are OpenSAFELY's own manifest of codelists
-pulled from the official codelists repository (via `opensafely codelists
-update`). `UGI endoscopy codes_RuthSwann_formatted.csv` is a manually-sourced
-codelist, not tracked in that manifest.
+The SNOMED/OPCS-4 code lists pulled from the official
+[OpenCodelists](https://www.opencodelists.org/) repository (via `opensafely
+codelists update`) - symptoms and ethnicity. `codelists.json`/`codelists.txt`
+are OpenSAFELY's own manifest of exactly these files; CI (see
+[`.github/workflows/test_runner.yaml`](../.github/workflows/test_runner.yaml))
+runs `opensafely codelists check` on every push, which fails if anything in
+this folder doesn't match that manifest - so nothing manually-sourced
+should ever go directly in here.
+
+### `local_codelists/`
+Manually-sourced codelists that aren't on OpenCodelists, kept in their own
+folder specifically so `opensafely codelists check`/`update` never touch
+them (they only look at `codelists/`). Currently just
+`UGI endoscopy codes_RuthSwann_formatted.csv`, loaded by
+`dataset_definition_events.py` the same way as any other codelist, just
+from this folder instead.
 
 ### `analysis/dataset_definition_events.py`
 The ehrQL dataset definition - the only file in this project that actually runs

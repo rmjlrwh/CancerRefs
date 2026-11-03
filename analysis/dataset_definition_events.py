@@ -186,12 +186,15 @@ dataset.gp_ethnicity = case(
     otherwise=ETHNICITY_MISSING_LABEL,
 )
 
-# UGI endoscopy codelist - manually curated (not from OpenCodelists, so it's
-# not tracked in codelists/codelists.txt - see comment further down).
+# UGI endoscopy codelist - manually curated (not from OpenCodelists), so it
+# lives in local_codelists/ rather than codelists/ - keeping it out of
+# codelists/ is what stops `opensafely codelists check`/`update` (which
+# only know about codelists/codelists.txt-tracked files) from treating it
+# as an unexpected addition or clobbering it.
 # Codes are stored without the dot (e.g. "G141" not "G14.1"), matching the
 # format apcs.all_procedures and opa_proc's procedure codes actually use.
 endoscopy_codes = codelist_from_csv(
-    "codelists/UGI endoscopy codes_RuthSwann_formatted.csv", column="Code"
+    "local_codelists/UGI endoscopy codes_RuthSwann_formatted.csv", column="Code"
 )
 
 # All apcs events falling within the study period that also involved a UGI
