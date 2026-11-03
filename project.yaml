@@ -2,20 +2,20 @@ version: '5.0'
 
 # To run, put the following in your terminal in project root, either:
 # Run an individual action (and whatever it needs that hasn't run yet):
-# opensafely run generate_dataset --memory 8G
-# opensafely run modelling_analysis --memory 8G
+# opensafely run generate_dataset
+# opensafely run modelling_analysis
 # Or run every action in the pipeline, in dependency order:
-# opensafely run run_all --memory 8G
+# opensafely run run_all
 # Force it to run everything again from scratch, even if nothing changed:
-# opensafely run run_all --force-run --memory 8G
+# opensafely run run_all --force-run
 #
-# --memory 8G is required for generate_dataset: the default 4G job memory
-# limit isn't enough for this file's dummy-data generation
-# (dataset.configure_dummy_data(population_size=100000, ...) below) and the
-# job runs out of memory without it. See the comment above that line for
-# why 100000/300s was settled on. The other actions don't need 8G, but
-# since run_all shares one --memory value across every action in the run,
-# pass it there too.
+# All actions run fine under opensafely run's default 4G per-job memory
+# limit - deliberately so: generate_dataset's dummy-data generation
+# (analysis/dataset_definition_events.py's configure_dummy_data call) is
+# sized to fit in 4G, because CI (.github/workflows/test_runner.yaml, via
+# opensafely-core/research-action) always runs with that default and has
+# no way to pass --memory, so a config that only works with a raised
+# limit would pass locally and then fail in CI.
 #
 # Actions, in dependency order (see docs/analysis-pipeline.md for what each
 # one does): generate_dataset -> prepare_data -> descriptive_table1

@@ -48,17 +48,18 @@ is_registered = (
 
 dataset = create_dataset()
 dataset.define_population(aged_18_or_older & is_alive & is_registered)
-# Default dummy population is only 10 patients. 1,000,000 was tried but ran
-# out of memory (opensafely run's default 4GB per-job limit) after ~21
-# minutes with no output written. With --memory 8G (see the `opensafely run`
-# command used to run this - the default 4G isn't enough) and timeout=300,
-# it reliably reaches 30,000 matching patients in ~5-6 minutes. Longer
-# timeouts (aiming for the full 100,000) were tried but every run past
-# ~5 minutes coincided with the laptop/Docker sleeping mid-run, which
-# corrupts the internal timeout accounting and gives worse, inconsistent
-# results (30,000, then 5,000) rather than genuine progress - so settling
-# on this known-good, fast, reproducible configuration instead.
-dataset.configure_dummy_data(population_size=100000, timeout=300)
+# Default dummy population is only 10 patients. Bigger sizes (1,000,000,
+# then 100,000) were tried but ran out of memory under opensafely run's
+# default 4GB per-job limit - raising the limit (`opensafely run --memory
+# 8G`) works locally, but CI (.github/workflows/test_runner.yaml, via
+# opensafely-core/research-action) always runs with the default 4GB and
+# has no way to override it, so a population size that needs more than
+# that will pass locally and then fail in CI. 20,000 is the largest size
+# that reliably completes within the default 4GB, locally and in CI, so
+# that's what's set here - that gives small but non-empty per-symptom
+# modelling cohorts (dysphagia's is the smallest, ~90 patients with dummy
+# data); see the "Known limitation" note in docs/analysis-pipeline.md.
+dataset.configure_dummy_data(population_size=20000, timeout=300)
 
 # Demographic/derived-date columns for the study cohort
 dataset.date_aged_18 = date_aged_18
