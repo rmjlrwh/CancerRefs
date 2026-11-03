@@ -1,8 +1,89 @@
 version: '5.0'
 
+# To run, put the following in your terminal in project root, either:
+# Run an individual action (and whatever it needs that hasn't run yet):
+# opensafely run generate_dataset --memory 8G
+# opensafely run modelling_analysis --memory 8G
+# Or run every action in the pipeline, in dependency order:
+# opensafely run run_all --memory 8G
+# Force it to run everything again from scratch, even if nothing changed:
+# opensafely run run_all --force-run --memory 8G
+#
+# --memory 8G is required for generate_dataset: the default 4G job memory
+# limit isn't enough for this file's dummy-data generation
+# (dataset.configure_dummy_data(population_size=100000, ...) below) and the
+# job runs out of memory without it. See the comment above that line for
+# why 100000/300s was settled on. The other actions don't need 8G, but
+# since run_all shares one --memory value across every action in the run,
+# pass it there too.
+#
+# Actions, in dependency order (see docs/analysis-pipeline.md for what each
+# one does): generate_dataset -> prepare_data -> descriptive_table1
+# and modelling_cohorts (both depend only on prepare_data, so either can
+# run without the other) -> modelling_analysis (depends on
+# modelling_cohorts).
+#
+# All outputs below are marked highly_sensitive rather than
+# moderately_sensitive, since none of them have been through disclosure
+# control / redaction review yet - do that before downgrading any of
+# them for release.
+
+
 actions:
   generate_dataset:
-    run: ehrql:v1 generate-dataset analysis/dataset_definition.py --output output/dataset.csv.gz
+    run: ehrql:v1 generate-dataset analysis/dataset_definition_events.py --output output/dataset:csv.gz
     outputs:
       highly_sensitive:
-        dataset: output/dataset.csv.gz
+        dataset: output/dataset/dataset.csv.gz
+        apcs_events: output/dataset/apcs_events.csv.gz
+        opa_events: output/dataset/opa_events.csv.gz
+        symptoms_events: output/dataset/symptoms_events.csv.gz
+        urgent_ugi_refs_events: output/dataset/urgent_ugi_refs_events.csv.gz
+        practice_registrations_events: output/dataset/practice_registrations_events.csv.gz
+
+  prepare_data:
+    run: r:v2 analysis/intermediate_tables.R
+    needs: [generate_dataset]
+    outputs:
+      highly_sensitive:
+        events_with_demogs: output/symptoms_events_with_demogs.RData
+
+  descriptive_table1:
+    run: r:v2 analysis/descriptive_analysis.R
+    needs: [prepare_data]
+    outputs:
+      highly_sensitive:
+        table1_csv: output/table1_descriptive.csv
+        table1_xls: output/table1_descriptive.xls
+
+  modelling_cohorts:
+    run: r:v2 analysis/descriptive_analysis_modelling_cohorts.R
+    needs: [prepare_data]
+    outputs:
+      highly_sensitive:
+        cohorts: output/modelling_cohorts.RData
+        cohort_descriptives_csv: output/modelling_cohort_descriptives.csv
+        cohort_descriptives_xls: output/modelling_cohort_descriptives.xls
+
+  modelling_analysis:
+    run: r:v2 analysis/modelling_analysis.R
+    needs: [modelling_cohorts]
+    outputs:
+      highly_sensitive:
+        models: output/modelling_analysis_models.rds
+        fixed_effects: output/modelling_fixed_effects.csv
+        random_effects_variance: output/modelling_random_effects_variance.csv
+        model_summary: output/modelling_summary.csv
+
+
+
+# Footnotes
+# Compressed files can be viewed using
+# Git Bash (same terminal type used for dummy_data_generators):
+# zcat output/dataset/dataset.csv.gz 
+#prints it straight to the terminal,
+# or gunzip -k output/dataset/dataset.csv.gz 
+#(the -k keeps the original .gz and creates a plain .csv next to it,
+#  which you can then open normally in VS Code/Excel).
+
+

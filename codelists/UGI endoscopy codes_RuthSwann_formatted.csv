@@ -1,0 +1,74 @@
+Code,Term
+G141,Fibreoptic endoscopic snare resection of lesion of oesophagus
+G142,Fibreoptic endoscopic laser destruction of lesion of oesophagus
+G143,Fibreoptic endoscopic cauterisation of lesion of oesophagus
+G144,Fibreoptic endoscopic injection sclerotherapy to varices of oesophagus
+G145,Fibreoptic endoscopic destruction of lesion of oesophagus NEC
+G146,Fibreoptic endoscopic submucosal resection of lesion of oesophagus
+G148,Other specified fibreoptic endoscopic extirpation of lesion of oesophagus
+G149,Unspecified fibreoptic endoscopic extirpation of lesion of oesophagus
+G151,Fibreoptic endoscopic removal of foreign body from oesophagus
+G152,Fibreoptic endoscopic balloon dilation of oesophagus
+G153,Fibreoptic endoscopic dilation of oesophagus NEC
+G154,Fibreoptic endoscopic insertion of tubal prosthesis into oesophagus
+G155,Fibreoptic endoscopic dilation of web of oesophagus
+G156,Fibreoptic endoscopic insertion of expanding metal stent into oesophagus NEC
+G157,Fibreoptic endoscopic insertion of expanding covered metal stent into oesophagus
+G158,Other specified other therapeutic fibreoptic endoscopic operations on oesophagus
+G159,Unspecified other therapeutic fibreoptic endoscopic operations on oesophagus
+G161,Diagnostic fibreoptic endoscopic examination of oesophagus and biopsy of lesion of oesophagus
+G162,Diagnostic fibreoptic endoscopic ultrasound examination of oesophagus
+G163,Diagnostic fibreoptic insertion of Bravo pH capsule into oesophagus
+G168,Other specified diagnostic fibreoptic endoscopic examination of oesophagus
+G169,Unspecified diagnostic fibreoptic endoscopic examination of oesophagus
+G171,Endoscopic snare resection of lesion of oesophagus using rigid oesophagoscope
+G172,Endoscopic laser destruction of lesion of oesophagus using rigid oesophagoscope
+G173,Endoscopic cauterisation of lesion of oesophagus using rigid oesophagoscope
+G174,Endoscopic injection sclerotherapy to varices of oesophagus using rigid oesophagoscope
+G178,Other specified endoscopic extirpation of lesion of oesophagus using rigid oesophagoscope
+G179,Unspecified endoscopic extirpation of lesion of oesophagus using rigid oesophagoscope
+G421,Fibreoptic endoscopic submucosal resection of lesion of upper gastrointestinal tract
+G422,Fibreoptic endoscopic photodynamic therapy of lesion of upper gastrointestinal tract
+G423,Fibreoptic endoscopic mucosal resection of lesion of upper gastrointestinal tract
+G428,Other specified other fibreoptic endoscopic extirpation of lesion of upper gastrointestinal tract
+G429,Unspecified other fibreoptic endoscopic extirpation of lesion of upper gastrointestinal tract
+G431,Fibreoptic endoscopic snare resection of lesion of upper gastrointestinal tract
+G432,Fibreoptic endoscopic laser destruction of lesion of upper gastrointestinal tract
+G433,Fibreoptic endoscopic cauterisation of lesion of upper gastrointestinal tract
+G434,Fibreoptic endoscopic sclerotherapy to lesion of upper gastrointestinal tract
+G435,Fibreoptic endoscopic destruction of lesion of upper gastrointestinal tract NEC
+G436,Fibreoptic endoscopic injection therapy to lesion of upper gastrointestinal tract NEC
+G437,Fibreoptic endoscopic rubber band ligation of upper gastrointestinal tract varices
+G438,Other specified fibreoptic endoscopic extirpation of lesion of upper gastrointestinal tract
+G439,Unspecified fibreoptic endoscopic extirpation of lesion of upper gastrointestinal tract
+G441,Fibreoptic endoscopic insertion of prosthesis into upper gastrointestinal tract
+G442,Fibreoptic endoscopic removal of foreign body from upper gastrointestinal tract
+G443,Fibreoptic endoscopic dilation of upper gastrointestinal tract NEC
+G444,Fibreoptic endoscopic reduction of intussusception of gastroenterostomy
+G445,Fibreoptic endoscopic percutaneous insertion of gastrostomy
+G446,Fibreoptic endoscopic pressure controlled balloon dilation of lower oesophageal sphincter
+G447,Fibreoptic endoscopic removal of gastrostomy tube
+G448,Other specified other therapeutic fibreoptic endoscopic operations on upper gastrointestinal tract
+G449,Unspecified other therapeutic fibreoptic endoscopic operations on upper gastrointestinal tract
+G451,Fibreoptic endoscopic examination of upper gastrointestinal tract and biopsy of lesion of upper gastrointestinal tract
+G453,Fibreoptic endoscopic insertion of Bravo pH capsule into upper gastrointestinal tract
+G454,Fibreoptic endoscopic examination of upper gastrointestinal tract and staining of gastric mucosa
+G458,Other specified diagnostic fibreoptic endoscopic examination of upper gastrointestinal tract
+G459,Unspecified diagnostic fibreoptic endoscopic examination of upper gastrointestinal tract
+G461,Fibreoptic endoscopic endoluminal plication of gastro-oesophageal junction
+G462,Fibreoptic endoscopic coagulation of bleeding lesion of upper gastrointestinal tract NEC
+G463,Fibreoptic endoscopic coagulation of bleeding lesion of upper gastrointestinal tract using haemostatic spray
+G468,Other specified therapeutic fibreoptic endoscopic operations on upper gastrointestinal tract
+G541,Endoscopic extirpation of lesion of duodenum
+G542,Endoscopic dilation of duodenum
+G543,Endoscopic insertion of tubal prosthesis into duodenum
+G548,Other specified therapeutic endoscopic operations on duodenum
+G549,Unspecified therapeutic endoscopic operations on duodenum
+G551,Diagnostic endoscopic examination of duodenum and biopsy of lesion of duodenum
+G558,Other specified diagnostic endoscopic examination of duodenum
+G559,Unspecified diagnostic endoscopic examination of duodenum
+G641,Endoscopic extirpation of lesion of jejunum
+G642,Endoscopic dilation of jejunum
+G643,Endoscopic insertion of tubal prosthesis into jejunum
+G648,Other specified therapeutic endoscopic operations on jejunum
+G649,Unspecified therapeutic endoscopic operations on jejunum

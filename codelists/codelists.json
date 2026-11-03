@@ -1,3 +1,40 @@
 {
-  "files": {}
+  "files": {
+    "nhsd-primary-care-domain-refsets-ftcanref_cod.csv": {
+      "id": "nhsd-primary-care-domain-refsets/ftcanref_cod/20200812",
+      "url": "https://www.opencodelists.org/codelist/nhsd-primary-care-domain-refsets/ftcanref_cod/20200812/",
+      "downloaded_at": "2026-09-11 11:29:28.933488+00:00Z",
+      "sha": "5029ba184673a8bf272b08900db901fffedaee30"
+    },
+    "opensafely-ethnicity.csv": {
+      "id": "opensafely/ethnicity/2020-04-27",
+      "url": "https://www.opencodelists.org/codelist/opensafely/ethnicity/2020-04-27/",
+      "downloaded_at": "2026-09-11 11:04:12.529229+00:00Z",
+      "sha": "3d2f3998b71863a80b24d60f6f4282e14191ae13"
+    },
+    "opensafely-symptoms-weight-loss-and-reduced-appetite.csv": {
+      "id": "opensafely/symptoms-weight-loss-and-reduced-appetite/7e02386c",
+      "url": "https://www.opencodelists.org/codelist/opensafely/symptoms-weight-loss-and-reduced-appetite/7e02386c/",
+      "downloaded_at": "2026-09-11 07:55:08.335835+00:00Z",
+      "sha": "207b4d1258062ce4eb453566de45bd8eb4e1cd84"
+    },
+    "opensafely-symptoms-nausea-and-vomiting.csv": {
+      "id": "opensafely/symptoms-nausea-and-vomiting/30211ed7",
+      "url": "https://www.opencodelists.org/codelist/opensafely/symptoms-nausea-and-vomiting/30211ed7/",
+      "downloaded_at": "2026-09-11 07:55:07.639112+00:00Z",
+      "sha": "9a3f2a00170c6c42abf220c188688ddf11eed042"
+    },
+    "opensafely-symptoms-abdominal-pain.csv": {
+      "id": "opensafely/symptoms-abdominal-pain/344e73f1",
+      "url": "https://www.opencodelists.org/codelist/opensafely/symptoms-abdominal-pain/344e73f1/",
+      "downloaded_at": "2026-09-11 07:55:07.142702+00:00Z",
+      "sha": "38b7ee80c476cecd38a785bf2d5973ac3140b8e8"
+    },
+    "nhsd-primary-care-domain-refsets-dysphag_cod.csv": {
+      "id": "nhsd-primary-care-domain-refsets/dysphag_cod/20260630",
+      "url": "https://www.opencodelists.org/codelist/nhsd-primary-care-domain-refsets/dysphag_cod/20260630/",
+      "downloaded_at": "2026-09-11 07:54:55.473327+00:00Z",
+      "sha": "1593c28dc2eb5ac929723ca5556b0c965016a3b6"
+    }
+  }
 }

@@ -1,0 +1,11 @@
+patient_id,end_date,practice_nuts1_region_name,practice_pseudo_id,practice_stp,start_date
+1,,East Midlands,991,E54000073,1992-05-04
+2,,East Midlands,410,E54000053,1997-09-09
+3,,North West,128,E54000075,1963-06-15
+4,,North West,722,E54000075,2011-05-18
+5,,North West,797,E54000018,1912-12-18
+6,,Yorkshire and The Humber,381,E54000031,1992-10-07
+7,,South East,843,E54000052,1940-11-19
+8,,South West,797,E54000097,2006-04-17
+9,,South West,628,E54000033,1961-01-07
+10,,South East,279,E54000099,1964-09-20

@@ -1,0 +1,11 @@
+patient_id,date_of_birth,date_of_death,sex
+1,1929-09-01,1936-06-08,unknown
+2,1925-08-01,,female
+3,1961-11-01,,male
+4,1912-04-01,,unknown
+5,2017-04-01,,unknown
+6,1933-12-01,,unknown
+7,1983-10-01,,unknown
+8,1920-05-01,,intersex
+9,1961-09-01,1991-11-11,male
+10,1963-11-01,,unknown
