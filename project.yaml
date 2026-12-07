@@ -18,10 +18,12 @@ version: '5.0'
 # limit would pass locally and then fail in CI.
 #
 # Actions, in dependency order (see docs/analysis-pipeline.md for what each
-# one does): generate_dataset -> prepare_data -> descriptive_table1
-# and modelling_cohorts (both depend only on prepare_data, so either can
-# run without the other) -> modelling_analysis (depends on
-# modelling_cohorts).
+# one does): generate_dataset -> descriptive_table1 and modelling_cohorts
+# (both depend only on generate_dataset, so either can run without the
+# other) -> modelling_analysis (depends on modelling_cohorts AND
+# gp_reliability_indicator, which itself depends on
+# generate_dataset_gp_reliability - a separate preliminary analysis on a
+# different population, independent of generate_dataset).
 #
 # All outputs below are marked highly_sensitive rather than
 # moderately_sensitive, since none of them have been through disclosure
@@ -35,22 +37,10 @@ actions:
     outputs:
       highly_sensitive:
         dataset: output/dataset/dataset.csv.gz
-        apcs_events: output/dataset/apcs_events.csv.gz
-        opa_events: output/dataset/opa_events.csv.gz
-        symptoms_events: output/dataset/symptoms_events.csv.gz
-        urgent_ugi_refs_events: output/dataset/urgent_ugi_refs_events.csv.gz
-        practice_registrations_events: output/dataset/practice_registrations_events.csv.gz
-
-  prepare_data:
-    run: r:v2 analysis/intermediate_tables.R
-    needs: [generate_dataset]
-    outputs:
-      highly_sensitive:
-        events_with_demogs: output/symptoms_events_with_demogs.RData
 
   descriptive_table1:
     run: r:v2 analysis/descriptive_analysis.R
-    needs: [prepare_data]
+    needs: [generate_dataset]
     outputs:
       highly_sensitive:
         table1_csv: output/table1_descriptive.csv
@@ -58,21 +48,37 @@ actions:
 
   modelling_cohorts:
     run: r:v2 analysis/descriptive_analysis_modelling_cohorts.R
-    needs: [prepare_data]
+    needs: [generate_dataset]
     outputs:
       highly_sensitive:
         cohorts: output/modelling_cohorts.RData
+        cohorts_csv: output/modelling_cohorts.csv
+        combined_cohort_csv: output/combined_cohort.csv
         cohort_descriptives_csv: output/modelling_cohort_descriptives.csv
         cohort_descriptives_xls: output/modelling_cohort_descriptives.xls
 
+  generate_dataset_gp_reliability:
+    run: ehrql:v1 generate-dataset analysis/dataset_definition_gp_reliability.py --output output/dataset_gp_reliability:csv.gz
+    outputs:
+      highly_sensitive:
+        dataset: output/dataset_gp_reliability/dataset.csv.gz
+
+  gp_reliability_indicator:
+    run: r:v2 analysis/gp_reliability_indicator.R
+    needs: [generate_dataset_gp_reliability]
+    outputs:
+      highly_sensitive:
+        indicator: output/gp_reliability_indicator.csv
+
   modelling_analysis:
     run: r:v2 analysis/modelling_analysis.R
-    needs: [modelling_cohorts]
+    needs: [modelling_cohorts, gp_reliability_indicator]
     outputs:
       highly_sensitive:
         models: output/modelling_analysis_models.rds
         fixed_effects: output/modelling_fixed_effects.csv
         random_effects_variance: output/modelling_random_effects_variance.csv
+        random_effects_variance_xls: output/modelling_random_effects_variance.xls
         model_summary: output/modelling_summary.csv
 
 

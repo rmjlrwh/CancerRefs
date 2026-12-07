@@ -1,42 +1,56 @@
-# Second descriptive analysis: runs between intermediate_tables.R and
-# modelling_analysis.R. Two jobs:
+# Builds the 4 per-symptom modelling cohorts, plus the one pooled
+# "combined" cohort (all 4 symptoms together, see build_combined_cohort()
+# below), directly from output/dataset/dataset.csv.gz (built by
+# dataset_definition_events.py), which already carries each symptom
+# category's own index date and every derived column suffixed
+# "_<category>" (e.g. endoscopy_within_6wk_dysphagia,
+# practice_pseudo_id_dysphagia), plus the pooled "_any" columns (first
+# presentation of ANY of the 4 symptoms - the same columns Table 1 uses).
+# Jobs:
 #
-# 1. Build the predictor variables and the 4 per-symptom modelling
-#    cohorts (same cohort rules as before: that symptom's first 2025
-#    presentation per patient, minus the two 3-month exclusions), and
-#    save them to output/modelling_cohorts.RData - modelling_analysis.R
-#    loads this directly rather than rebuilding the same prep itself.
+# 1. For each category, select that category's columns, strip the
+#    "_<category>" suffix, and filter to the modelling cohort (index date
+#    present, and the two 3-month exclusions) - save the 4 cohorts to
+#    output/modelling_cohorts.RData, which modelling_analysis.R loads
+#    directly.
 # 2. Using those same cohorts, produce a descriptive table of exactly what
 #    is going into the models: for each symptom cohort, % of patients
-#    with an endoscopy within 4 weeks, broken down by every predictor the
+#    with an endoscopy within 6 weeks, broken down by every predictor the
 #    models use - a sparsity/separation sanity check (e.g. this is how we
 #    noticed the weight_loss flag was all-FALSE within the dysphagia
-#    cohort). Same layout as Table 1 (section/variable/category), but a
-#    "% of patients" outcome rather than "rate per 1,000 presentations" -
-#    appropriate here since each row is already one patient (the cohorts
-#    are one row per patient, unlike Table 1's event-level data), and
-#    repeated once per symptom cohort (an extra symptom_cohort column).
+#    cohort).
+# 3. Build the combined cohort (Table 1's own pooled population, minus
+#    patients with a prior gastroscopy - see build_combined_cohort()) and
+#    save it into the same .RData file, for modelling_analysis.R's
+#    all-symptoms combined model.
 
 install.packages("languageserver")
 library(tidyverse)
 library(lubridate)
 
-load("output/symptoms_events_with_demogs.RData")
+# guess_max = Inf: scan every row (not just readr's default first 1000)
+# before guessing each column's type - the dataset is one row per patient
+# (tens of thousands of rows), so this is cheap, and it's what actually
+# avoids a boolean/date column being misguessed from a small sample
+# (rather than hand-writing col_types for the ~100 columns here).
+dataset <- read_csv("output/dataset/dataset.csv.gz", guess_max = Inf)
 
-# Change this one line (and the matching ones in descriptive_analysis.R
-# and modelling_analysis.R) to switch which "endoscopy within N weeks"
-# column everything predicts/reports on.
-outcome_col <- "endoscopy_within_4wk"
+# Change this one line to switch which "endoscopy within N weeks" column
+# the cohorts/descriptive breakdown use - also update the 4 identical
+# occurrences in modelling_analysis.R's model formulas (see its header
+# comment; the outcome there isn't held in a single variable).
+# descriptive_analysis.R's Table 1 is independent of this - it always
+# reports a fixed set of follow-up periods, not one switchable outcome.
+outcome_col <- "endoscopy_within_6wk"
 
-symptom_categories <- c(
+SYMPTOM_CATEGORIES <- c(
   "abdominal_pain", "dysphagia", "nausea_and_vomiting",
   "weight_loss_and_reduced_appetite"
 )
 
 # ---- Predictor variables used by the models ----
-# Same broad groupings as modelling_analysis.R (ONS 5-group ethnicity;
-# Urban [codes 1-4] vs Rural [5-8]) - built once here and saved as part of
-# each cohort below, rather than rebuilt in modelling_analysis.R too.
+# Same broad groupings as descriptive_analysis.R (ONS 5-group ethnicity;
+# Urban [codes 1-4] vs Rural [5-8]).
 RURAL_URBAN_BROAD_LOOKUP <- c(
   "1" = "Urban", "2" = "Urban", "3" = "Urban", "4" = "Urban",
   "5" = "Rural", "6" = "Rural", "7" = "Rural", "8" = "Rural"
@@ -66,44 +80,98 @@ gp_ethnicity_broad_levels <- c(
   "4 - Black or Black British", "5 - Other ethnic group", "6 - Missing"
 )
 
-symptoms_events_demogs <- symptoms_events_demogs %>%
-  mutate(
-    year = year(date),
-    month_of_presentation = factor(month(date), levels = 1:12),
-    age_at_presentation = floor(as.numeric(date - date_of_birth) / 365.25),
-    # Banded for this descriptive breakdown (readability) - the model
-    # itself uses the continuous age_at_presentation above, kept alongside.
-    age_band = cut(
-      age_at_presentation,
-      breaks = c(18, 30, 40, 50, 60, 70, 80, Inf),
-      labels = c("18-29", "30-39", "40-49", "50-59", "60-69", "70-79", "80+"),
-      right = FALSE
-    ),
-    sex = factor(sex),
-    imd_quintile = factor(
-      case_when(
-        is.na(imd_rounded) ~ "Unknown",
-        imd_rounded < 32844 * 1 / 5 ~ "1 (most deprived)",
-        imd_rounded < 32844 * 2 / 5 ~ "2",
-        imd_rounded < 32844 * 3 / 5 ~ "3",
-        imd_rounded < 32844 * 4 / 5 ~ "4",
-        TRUE ~ "5 (least deprived)"
+# ---- Shared predictor derivation, used by every cohort below ----
+# Common mutate() step applied once each column set has been renamed to
+# its plain (unsuffixed) name - age_band/imd_quintile/rural_urban_broad/
+# gp_ethnicity_broad are purely for the descriptive breakdown below
+# (readability); the models themselves use the continuous
+# age_at_presentation column and the _broad factors as-is.
+add_derived_predictors <- function(df) {
+  df %>%
+    mutate(
+      month_of_presentation = factor(month(index_date), levels = 1:12),
+      age_band = cut(
+        age_at_presentation,
+        breaks = c(18, 30, 40, 50, 60, 70, 80, Inf),
+        labels = c("18-29", "30-39", "40-49", "50-59", "60-69", "70-79", "80+"),
+        right = FALSE
       ),
-      levels = c("1 (most deprived)", "2", "3", "4", "5 (least deprived)", "Unknown")
-    ),
-    rural_urban_broad = factor(
-      if_else(
-        is.na(rural_urban_classification),
-        "Unknown",
-        RURAL_URBAN_BROAD_LOOKUP[as.character(rural_urban_classification)]
+      sex = factor(sex),
+      imd_quintile = factor(
+        case_when(
+          is.na(imd_rounded) ~ "Unknown",
+          imd_rounded < 32844 * 1 / 5 ~ "1 (most deprived)",
+          imd_rounded < 32844 * 2 / 5 ~ "2",
+          imd_rounded < 32844 * 3 / 5 ~ "3",
+          imd_rounded < 32844 * 4 / 5 ~ "4",
+          TRUE ~ "5 (least deprived)"
+        ),
+        levels = c("1 (most deprived)", "2", "3", "4", "5 (least deprived)", "Unknown")
       ),
-      levels = c("Urban", "Rural", "Unknown")
-    ),
-    gp_ethnicity_broad = factor(
-      GP_ETHNICITY_BROAD_LOOKUP[gp_ethnicity],
-      levels = gp_ethnicity_broad_levels
+      rural_urban_broad = factor(
+        if_else(
+          is.na(rural_urban_classification),
+          "Unknown",
+          RURAL_URBAN_BROAD_LOOKUP[as.character(rural_urban_classification)]
+        ),
+        levels = c("Urban", "Rural", "Unknown")
+      ),
+      gp_ethnicity_broad = factor(
+        GP_ETHNICITY_BROAD_LOOKUP[gp_ethnicity],
+        levels = gp_ethnicity_broad_levels
+      )
     )
-  )
+}
+
+# ---- Build each symptom's modelling cohort ----
+# Selects just that category's own columns (patient-level demographics,
+# plus every column suffixed "_<category>"), strips the suffix so the
+# names match what modelling_analysis.R expects (endoscopy_within_6wk,
+# prior_<category>_within_12wk, practice_pseudo_id, etc.), then filters to
+# the cohort: index date present, no gastroscopy and no same-symptom
+# presentation in the prior 3 months (12 weeks).
+build_symptom_cohort <- function(dataset, category) {
+  suffix <- paste0("_", category)
+  self_prior_flag <- paste0("prior_", category, "_within_12wk")
+
+  dataset %>%
+    select(
+      patient_id, sex, date_of_birth, imd_rounded, rural_urban_classification,
+      gp_ethnicity, ends_with(suffix)
+    ) %>%
+    rename_with(~ str_remove(., paste0(suffix, "$")), ends_with(suffix)) %>%
+    filter(
+      !is.na(index_date),
+      !prior_gastroscopy_within_12wk,
+      !.data[[self_prior_flag]]
+    ) %>%
+    add_derived_predictors()
+}
+
+# ---- Build the combined (all-symptoms) cohort ----
+# Table 1's own pooled population (first presentation of ANY of the 4
+# symptoms in 2025 - the "_any" columns), minus patients with a prior
+# gastroscopy. Unlike build_symptom_cohort() above, there's no
+# same-symptom-in-prior-3-months exclusion: with every symptom category
+# pooled there's no single "same symptom" to exclude on, and the model
+# below uses that prior-symptom history as a covariate instead (see
+# symptom_category and the prior_<category>_within_12wk flags, all 4 of
+# which are kept - including whichever one matches this patient's own
+# index symptom_category).
+build_combined_cohort <- function(dataset) {
+  dataset %>%
+    select(
+      patient_id, sex, date_of_birth, imd_rounded, rural_urban_classification,
+      gp_ethnicity, ends_with("_any")
+    ) %>%
+    rename_with(~ str_remove(., "_any$"), ends_with("_any")) %>%
+    filter(
+      !is.na(index_date),
+      !prior_gastroscopy_within_12wk
+    ) %>%
+    mutate(symptom_category = factor(symptom_category, levels = SYMPTOM_CATEGORIES)) %>%
+    add_derived_predictors()
+}
 
 # NB: the 4 co-occurring-symptom flags (prior_<category>_within_12wk) stay
 # LOGICAL here, not factors - modelling_cohorts below is also what
@@ -115,24 +183,23 @@ symptoms_events_demogs <- symptoms_events_demogs %>%
 # descriptive table below factors a throwaway LOCAL copy of these columns
 # instead, just for its own "show the 0-patient row" display trick.
 
-# ---- Build each symptom's modelling cohort ----
-# Same rule as before: that symptom's 2025 presentations, each patient's
-# first one that year, minus the two 3-month exclusions (see
-# docs/analysis-pipeline.md).
-build_symptom_cohort <- function(data, symptom) {
-  data %>%
-    filter(symptom_category == symptom, year == 2025) %>%
-    arrange(patient_id, date) %>%
-    distinct(patient_id, .keep_all = TRUE) %>%
-    filter(!prior_gastroscopy_within_12wk, !prior_same_symptom_within_12wk)
-}
-
 modelling_cohorts <- setNames(
-  lapply(symptom_categories, function(s) build_symptom_cohort(symptoms_events_demogs, s)),
-  symptom_categories
+  lapply(SYMPTOM_CATEGORIES, function(s) build_symptom_cohort(dataset, s)),
+  SYMPTOM_CATEGORIES
 )
 
-save(modelling_cohorts, file = "output/modelling_cohorts.RData")
+combined_cohort <- build_combined_cohort(dataset)
+
+save(modelling_cohorts, combined_cohort, file = "output/modelling_cohorts.RData")
+
+# Also as plain CSVs (modelling_cohorts.csv gets a symptom_category column
+# added to tell the 4 cohorts apart; combined_cohort.csv already has its
+# own symptom_category column, for which symptom each patient's index
+# presentation was) - the .RData above is what modelling_analysis.R
+# actually loads; these are just for a quick look (e.g. opening them in
+# VS Code/Excel) without needing an R session at all.
+write_csv(bind_rows(modelling_cohorts, .id = "symptom_category"), "output/modelling_cohorts.csv")
+write_csv(combined_cohort, "output/combined_cohort.csv")
 
 # ---- Descriptive breakdown: % with endoscopy, by predictor, per cohort ----
 # group_by(..., .drop = FALSE) on these factor columns forces a row for
@@ -179,9 +246,9 @@ pct_quintile_rows <- function(cohort, variable, unit_col) {
     )
 }
 
-cohort_descriptives <- bind_rows(lapply(symptom_categories, function(symptom) {
+cohort_descriptives <- bind_rows(lapply(SYMPTOM_CATEGORIES, function(symptom) {
   cohort <- modelling_cohorts[[symptom]]
-  other_symptoms <- setdiff(symptom_categories, symptom)
+  other_symptoms <- setdiff(SYMPTOM_CATEGORIES, symptom)
 
   other_symptom_rows <- bind_rows(lapply(other_symptoms, function(other) {
     flag_col <- paste0("prior_", other, "_within_12wk")
@@ -216,7 +283,7 @@ cohort_descriptives <- bind_rows(lapply(symptom_categories, function(symptom) {
 # so those cells are blank for that cohort's columns, not missing rows.
 variable_order <- c(
   "Month of presentation", "Age at presentation", "Sex",
-  paste0("Prior ", symptom_categories, " (3mo)"),
+  paste0("Prior ", SYMPTOM_CATEGORIES, " (3mo)"),
   "Deprivation", "Rural-urban (broad)", "Ethnicity (broad)",
   "Practice rate quintile", "STP rate quintile"
 )
@@ -233,7 +300,7 @@ cohort_descriptives_wide <- cohort_descriptives %>%
   mutate(variable = as.character(variable)) %>%
   select(
     variable, category,
-    all_of(unlist(lapply(symptom_categories, function(s) paste0(s, "_", c("N", "n", "pct")))))
+    all_of(unlist(lapply(SYMPTOM_CATEGORIES, function(s) paste0(s, "_", c("N", "n", "pct")))))
   )
 
 if (interactive()) {
@@ -271,9 +338,9 @@ html <- paste0(
   "<style>table { border-collapse: collapse; } td, th { padding: 4px 8px; }</style>",
   "</head><body>",
   wide_table_to_html(
-    "Modelling cohorts: % with endoscopy within 4 weeks, by predictor",
+    "Modelling cohorts: % with endoscopy within 6 weeks, by predictor",
     cohort_descriptives_wide,
-    cohorts = symptom_categories
+    cohorts = SYMPTOM_CATEGORIES
   ),
   "</body></html>"
 )
